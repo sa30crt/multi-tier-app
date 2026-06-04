@@ -1,0 +1,45 @@
+piVersion : apps/v1
+kind : Deployment
+metadata :
+  name : db-deployment
+spec :
+  replicas : 1
+  selector :
+    matchLabels :
+      app : database
+  template :
+    metadata :
+      labels :
+        app : database
+    spec :
+      containers :
+        - name : Postgres
+          image : postgres:14-alpine
+          ports :
+            - containerPort : 5432
+          env :
+            - name : POSTGRES_DB
+              value : "todo"
+            - name : POSTGRES_USER
+            valueFrom:
+              secretKeyRef:
+                name: db-secret
+                key: POSTGRES_USER
+            - name : POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: POSTGRES_PASSWORD
+              volumeMounts :  
+             -mountpath: /var/lib/postgresql/data
+              name : db-storage
+            - mountPath : /docker-entrypoint-initdb.d/init.sql
+              name : db-init-script-volume
+              subPath : init.sql
+      volumes :
+        - name : db-storage
+          persistentVolumeClaim :
+            claimName : db-pvc  
+        - name : db-init-script-volume
+          configMap :
+            name : db-init-script-configmap

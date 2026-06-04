@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: command-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: command-demo
+  template:
+    metadata:
+      labels:
+        app: command-demo
+    spec:
+      containers:
+      - name: busybox
+        image: busybox
+        
+        env:
+        - name: START_MESSAGE
+          valueFrom:
+            configMapKeyRef:
+              name: startup-config
+              key: START_MESSAGE
+        command: ["sh", "-c"] 
+        args:
+          - echo $START_MESSAGE && sleep 3600
+         

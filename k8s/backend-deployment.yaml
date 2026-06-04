@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: backend :latest
+          imagePullPolicy: ifNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: ALLOWED_ORIGIN
+              value: "*"
+            - name: DB_HOST
+              value: "database"
+            - name: DB_Name
+              value: "todo"
+            - name: DB_Port
+              value: "5432"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: POSTGRES_USER
+                  - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: POSTGRES_PASSWORD
+                  - name: DB_PASSWORD
